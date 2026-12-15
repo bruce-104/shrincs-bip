@@ -1470,18 +1470,14 @@ The checksum bits are NOT appended directly to the message indexes.
 
 ##### Example
 
-Consider the following message indexes:
+The 32 message indexes below sum to 220, so the checksum is `480 - 220 = 260` (`0x104`).
+The three 4-bit checksum indexes are `[1, 0, 4]`, most significant first.
 
 ```py
-msg = [10, 11, 2, 2, 3, 12, 15, 8, 1, 2, 8, 2, 2, 10, 9, 13, 10, 11, 2, 2, 3, 12, 15, 8, 1, 2, 8, 2, 2, 10, 9, 13]
-```
-
-The checksum of these message indexes is:
-
-```py
-checksum = WOTS_TW_CHECKSUM_MAX - sum(msg)
-         = 260
-         = 0b100000100
+WOTS_TW_CHECKSUM_MAX = 32 * 15
+msg_indexes = [10, 11, 2, 2, 3, 12, 15, 8, 1, 2, 8, 2, 2, 10, 9, 13] * 2
+checksum = WOTS_TW_CHECKSUM_MAX - sum(msg_indexes)
+assert checksum == 0b0001_0000_0100
 ```
 
 The original message has a binary representation:

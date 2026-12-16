@@ -197,6 +197,17 @@ class StatefulSigningTest(unittest.TestCase):
     (bytes([FXMSS_SHAPE_BALANCED, 4]), 16),
   ]
 
+  def test_stateful_signing_ignores_opt_rand(self):
+    keypair = shrincs_keygen(SEED1, bytes([FXMSS_SHAPE_UNBALANCED, 3]))
+    assert not isinstance(keypair, Err), keypair
+    sk, pk = keypair
+
+    sig = shrincs_sign(MESSAGE, b"", sk, 0, None)
+    assert not isinstance(sig, Err), sig
+    self.assertNotEqual(sig[0], FXMSS_HEIGHT)
+    self.assertEqual(shrincs_sign(MESSAGE, b"", sk, 0, bytes(range(16))), sig)
+    self.assertTrue(shrincs_verify(MESSAGE, sig, b"", pk))
+
   # Exhaust each stateful budget, then check that the next counter produces a
   # verifiable stateless signature.
   def test_all_stateful_signatures_verify(self):
@@ -288,6 +299,10 @@ class StatelessSigningTest(unittest.TestCase):
     assert not isinstance(sig, Err), sig
     self.assertEqual(len(sig), SHRINCS_SL_SIGNATURE_SIZE)
     self.assertTrue(shrincs_verify(MESSAGE, sig, b"", pk))
+
+    # Deterministic SLH-DSA defaults to the public seed when opt_rand is None.
+    pk_seed = pk[:16]
+    self.assertEqual(shrincs_sign(MESSAGE, b"", sk, None, pk_seed), sig)
 
     # Test the hedged variant of SPHINCS.
     opt_rand1 = bytes.fromhex("9d6b1c2ef08a4375b26d0f9c81e7a430")

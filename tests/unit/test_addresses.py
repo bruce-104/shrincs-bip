@@ -8,10 +8,6 @@ from impl.shrincs import (
   ForsTree, ForsRoots, ForsPrf,
   WotsCHash, WotsCPrf, WotsCPk, WotsCGrind, FxmssTree,
   FXMSS_SHAPE_UNBALANCED, FXMSS_SHAPE_BALANCED,
-  SL_WOTS_TW_HASH, SL_WOTS_TW_PRF, SL_WOTS_TW_PK, SL_XMSS_TREE,
-  SL_FORS_TREE, SL_FORS_ROOTS, SL_FORS_PRF,
-  SF_WOTS_C_HASH, SF_WOTS_C_PRF, SF_WOTS_C_PK,
-  SF_WOTS_C_GRIND, SF_FXMSS_TREE,
 )
 
 
@@ -49,6 +45,8 @@ class AddressSerializationTest(unittest.TestCase):
     tree_index = 0x51525354
     zero_word = bytes(4)
 
+    # Use the type bytes from the ADRS Types table in SHRINCS.md so that
+    # changes to the implementation constants cannot change the expected bytes.
     cases: list[tuple[str, ConcreteAddress, int, bytes]] = [
       (
         "WotsTwHash",
@@ -59,7 +57,7 @@ class AddressSerializationTest(unittest.TestCase):
           chain_index=chain_index,
           hash_index=hash_index,
         ),
-        SL_WOTS_TW_HASH,
+        0,
         keypair_index.to_bytes(4) + chain_index.to_bytes(4) + hash_index.to_bytes(4),
       ),
       (
@@ -70,19 +68,19 @@ class AddressSerializationTest(unittest.TestCase):
           keypair_index=keypair_index,
           chain_index=chain_index,
         ),
-        SL_WOTS_TW_PRF,
+        5,
         keypair_index.to_bytes(4) + chain_index.to_bytes(4) + zero_word,
       ),
       (
         "WotsTwPk",
         WotsTwPk(height=height, index=index, keypair_index=keypair_index),
-        SL_WOTS_TW_PK,
+        1,
         keypair_index.to_bytes(4) + zero_word + zero_word,
       ),
       (
         "XmssTree",
         XmssTree(height=height, index=index, tree_height=tree_height, tree_index=tree_index),
-        SL_XMSS_TREE,
+        2,
         zero_word + tree_height.to_bytes(4) + tree_index.to_bytes(4),
       ),
       (
@@ -94,25 +92,25 @@ class AddressSerializationTest(unittest.TestCase):
           tree_height=tree_height,
           tree_index=tree_index,
         ),
-        SL_FORS_TREE,
+        3,
         keypair_index.to_bytes(4) + tree_height.to_bytes(4) + tree_index.to_bytes(4),
       ),
       (
         "ForsRoots",
         ForsRoots(height=height, index=index, keypair_index=keypair_index),
-        SL_FORS_ROOTS,
+        4,
         keypair_index.to_bytes(4) + zero_word + zero_word,
       ),
       (
         "ForsPrf",
         ForsPrf(height=height, index=index, keypair_index=keypair_index, tree_index=tree_index),
-        SL_FORS_PRF,
+        6,
         keypair_index.to_bytes(4) + zero_word + tree_index.to_bytes(4),
       ),
       (
         "WotsCHash",
         WotsCHash(height=height, index=index, chain_index=chain_index, hash_index=hash_index),
-        SF_WOTS_C_HASH,
+        16,
         zero_word + chain_index.to_bytes(4) + hash_index.to_bytes(4),
       ),
       (
@@ -124,7 +122,7 @@ class AddressSerializationTest(unittest.TestCase):
           tree_depth=0x92,
           chain_index=chain_index,
         ),
-        SF_WOTS_C_PRF,
+        21,
         bytes([FXMSS_SHAPE_BALANCED, 0x92]) + bytes(2) + chain_index.to_bytes(4) + zero_word,
       ),
       (
@@ -136,7 +134,7 @@ class AddressSerializationTest(unittest.TestCase):
           tree_depth=0x93,
           chain_index=chain_index,
         ),
-        SF_WOTS_C_PRF,
+        21,
         bytes([FXMSS_SHAPE_UNBALANCED, 0x93]) + bytes(2) + chain_index.to_bytes(4) + zero_word,
       ),
       (
@@ -148,25 +146,25 @@ class AddressSerializationTest(unittest.TestCase):
           tree_depth=0x94,
           chain_index=chain_index,
         ),
-        SF_WOTS_C_PRF,
+        21,
         bytes([0xC2, 0x94]) + bytes(2) + chain_index.to_bytes(4) + zero_word,
       ),
       (
         "WotsCPk",
         WotsCPk(height=height, index=index),
-        SF_WOTS_C_PK,
+        17,
         zero_word + zero_word + zero_word,
       ),
       (
         "WotsCGrind",
         WotsCGrind(height=height, index=index),
-        SF_WOTS_C_GRIND,
+        22,
         zero_word + zero_word + zero_word,
       ),
       (
         "FxmssTree",
         FxmssTree(height=height, index=index),
-        SF_FXMSS_TREE,
+        18,
         zero_word + zero_word + zero_word,
       ),
     ]

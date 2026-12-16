@@ -165,6 +165,7 @@ SIGN_DEPTHS: dict[int, tuple[int, ...]] = {
   shrincs.FXMSS_SHAPE_UNBALANCED: (1, 2, 3, 8, 17, 64, 128, 255),
   shrincs.FXMSS_SHAPE_BALANCED: (1, 2, 3, 6, 8),
 }
+SIGN_CASES = sum(len(depths) for depths in SIGN_DEPTHS.values())
 
 def stateful_capacity(shape: int, depth: int) -> int:
   if depth == 0:
@@ -189,9 +190,9 @@ class FuzzSignTest(unittest.TestCase):
 
   # On a genuine key drawn from the pool, any counter within the tree's
   # stateful capacity must yield a stateful signature which verifies.
-  @fuzz(cases=13)
+  @fuzz(cases=SIGN_CASES)
   def test_sign_with_random_state_counter_always_verifies(self, rng, case):
-    sk, pk, capacity = self.keys[case % len(self.keys)]
+    sk, pk, capacity = self.keys[case]
     state_ctr = rng.randrange(capacity)
     opt_rand = rng.choice([None, rand_bytes(rng, 16)])
     sig = shrincs.shrincs_sign(MESSAGE, b"", sk, state_ctr, opt_rand)
@@ -201,9 +202,9 @@ class FuzzSignTest(unittest.TestCase):
 
   # Counters beyond the tree's capacity, on either tree shape, must fall back
   # to the stateless path.
-  @fuzz(cases=13)
+  @fuzz(cases=SIGN_CASES)
   def test_sign_beyond_capacity_falls_back_to_stateless(self, rng, case):
-    sk, pk, capacity = self.keys[case % len(self.keys)]
+    sk, pk, capacity = self.keys[case]
     state_ctr = rng.choice([None, rng.randrange(capacity, 2**64)])
     sig = shrincs.shrincs_sign(MESSAGE, b"", sk, state_ctr, None)
     assert not isinstance(sig, shrincs.Err), sig
@@ -211,9 +212,9 @@ class FuzzSignTest(unittest.TestCase):
     self.assertTrue(shrincs.shrincs_verify(MESSAGE, sig, b"", pk))
 
   # A context over 255 bytes must fail on both signing paths, not raise.
-  @fuzz(cases=13)
+  @fuzz(cases=SIGN_CASES)
   def test_sign_oversized_random_ctx_fails(self, rng, case):
-    sk, _, _ = self.keys[case % len(self.keys)]
+    sk, _, _ = self.keys[case]
     ctx = rand_bytes(rng, rng.randrange(256, 4 * 256))
     for state_ctr in (0, None):
       self.assertEqual(

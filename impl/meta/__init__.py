@@ -118,8 +118,8 @@ BXMSS_12_KEYGEN_COMPRESSIONS = STATELESS_KEYGEN_COMPRESSIONS + STATEFUL.bxmss_ke
 BXMSS_16_KEYGEN_COMPRESSIONS = STATELESS_KEYGEN_COMPRESSIONS + STATEFUL.bxmss_keygen_compressions(16)
 BXMSS_20_KEYGEN_COMPRESSIONS = STATELESS_KEYGEN_COMPRESSIONS + STATEFUL.bxmss_keygen_compressions(20)
 
-# Percentage by which a naive WOTS-TW-style checksum would inflate the stateful
-# signature, using the WOTS+C checksum chain count from the stateful ParameterSet.
+# Percentage increase in the shortest stateful signature if WOTS-TW
+# checksum chains replaced the two-byte WOTS+C grinding counter.
 STATEFUL_WOTS_TW_SIZE_INCREASE_PERCENT = round(
   100 * (16 * STATEFUL.wots_checksum_chains_hypothetical() - 2) / SHRINCS_SF_SIGNATURE_SIZE_MIN
 )

@@ -86,7 +86,7 @@ class StatefulParameterSet:
     return 2**self.log_w - 2**pad_bits
 
   def constant_sum(self) -> int:
-    """The WOTS+C checksum target offset (WOTS_C_CONSTANT_SUM)."""
+    """Required sum of the WOTS+C chain indexes (WOTS_C_CONSTANT_SUM)."""
     return ceildiv((self.chain_count() - 1) * (2**self.log_w - 1) + self.trailing_index_max(), 2)
 
   def chains_size(self) -> int:
@@ -149,8 +149,8 @@ class StatefulParameterSet:
       + sha256_compressions(16 + 9 + ctx_msg_size) # PRF_msg_sf HMAC inner
       + sha256_compressions(32)                    # PRF_msg_sf HMAC outer
       + self.expected_grinding_attempts()          # grinding
-      + self.constant_sum()                        # WOTS+C checksum chains
-      + self.chain_count()                         # WOTS+C message chains
+      + self.constant_sum()                        # WOTS+C chain steps (F calls)
+      + self.chain_count()                         # one PRF call per WOTS+C chain
       + depth * self.wots_keygen_cost()            # regenerating other leaves
       + depth * (depth - 1) / (2 * (depth + 1))    # merkle nodes (averaged over all leaves)
     )
@@ -169,8 +169,8 @@ class StatefulParameterSet:
       + sha256_compressions(16 + 9 + ctx_msg_size) # PRF_msg_sf HMAC inner
       + sha256_compressions(32)                    # PRF_msg_sf HMAC outer
       + self.expected_grinding_attempts()          # grinding
-      + self.constant_sum()                        # WOTS+C checksum chains
-      + self.chain_count()                         # WOTS+C message chains
+      + self.constant_sum()                        # WOTS+C chain steps (F calls)
+      + self.chain_count()                         # one PRF call per WOTS+C chain
       + (2**depth - 1) * self.wots_keygen_cost()   # regenerating other leaves
       + 2**depth - 1 - depth                       # merkle nodes
     )
@@ -185,9 +185,8 @@ class StatefulParameterSet:
 
   def wots_checksum_chains_hypothetical(self) -> int:
     """
-    Number of chains a naive WOTS-TW-style checksum would need for this WOTS+C
-    message (STATEFUL_WOTS_CHECKSUM_CHAINS_HYPOTHETICAL), used to estimate the
-    size a WOTS+C checksum costs over a WOTS-TW checksum.
+    Number of extra chains needed if a WOTS-TW checksum replaced the
+    two-byte WOTS+C grinding counter.
     """
     checksum_max = self.chain_count() * (2**self.log_w - 1)
     return ceildiv(checksum_max.bit_length(), self.log_w)

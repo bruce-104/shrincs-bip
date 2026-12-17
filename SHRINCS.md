@@ -1479,8 +1479,9 @@ msg = [10, 11, 2, 2, 3, 12, 15, 8, 1, 2, 8, 2, 2, 10, 9, 13, 10, 11, 2, 2, 3, 12
 
 The checksum of these message indexes is:
 
-```py
+```text
 checksum = WOTS_TW_CHECKSUM_MAX - sum(msg)
+         = 480 - 220
          = 260
          = 0b100000100
 ```
@@ -1498,6 +1499,16 @@ After appending the checksum, the final checksummed index sequence should look l
 1010 1011 0010 ... 1010 1001 1101 0001 0000 0100
                                   ^^^^^^^^^^^^^^
                                      checksum
+```
+
+The same calculation can be run in Python:
+
+```py
+msg = [int(digit, 16) for digit in "ab223cf812822a9d" * 2]
+checksum = 32 * 15 - sum(msg)
+checksum_indexes = [int(digit, 16) for digit in f"{checksum:03x}"]
+assert checksum == 260
+assert checksum_indexes == [1, 0, 4]
 ```
 
 

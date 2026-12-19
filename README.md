@@ -22,10 +22,13 @@ If you wish to make changes to the specification of SHRINCS functions inside of 
 make template
 ```
 
-A simple git pre-commit validation hook is available in [`tools/pre-commit`](./tools/pre-commit), to remind you to run the templating script if needed before committing.
+A [pre-commit hook](./tools/pre-commit) checks that the staged `SHRINCS.md` matches the staged reference code.
+If you use Git's default hooks directory, run this once from the repository root to install the hook for all worktrees.
 
-```
-cp tools/pre-commit .git/hooks
+```sh
+hooks_dir="$(git rev-parse --git-common-dir)/hooks"
+mkdir -p "$hooks_dir"
+cp -i tools/pre-commit "$hooks_dir/pre-commit"
 ```
 
 

@@ -114,12 +114,26 @@ class KeygenTest(unittest.TestCase):
     self.assertNotEqual(pk_a, pk_b)
     self.assertNotEqual(sk_a, sk_b)
 
-  def test_keygen_lengths_and_pubkey_extraction(self):
-    keypair = shrincs_keygen(SEED1, bytes([FXMSS_SHAPE_BALANCED, 2]))
+  def test_keygen_is_deterministic(self):
+    structure = bytes([FXMSS_SHAPE_UNBALANCED, 2])
+    keypair_a = shrincs_keygen(SEED1, structure)
+    assert not isinstance(keypair_a, Err), keypair_a
+    keypair_b = shrincs_keygen(SEED1, structure)
+    assert not isinstance(keypair_b, Err), keypair_b
+    self.assertEqual(keypair_a, keypair_b)
+
+  def test_keygen_layout_and_pubkey_extraction(self):
+    structure = bytes([FXMSS_SHAPE_BALANCED, 2])
+    keypair = shrincs_keygen(SEED1, structure)
     assert not isinstance(keypair, Err), keypair
     sk, pk = keypair
     self.assertEqual(len(sk), 82)
     self.assertEqual(len(pk), 48)
+    self.assertEqual(sk[:48], SEED1)
+    self.assertEqual(sk[64:66], structure)
+    self.assertEqual(pk[:16], SEED1[32:48])
+    self.assertEqual(pk[16:32], sk[48:64])
+    self.assertEqual(pk[32:48], sk[66:82])
     self.assertEqual(shrincs_pubkey_from_seckey(sk), pk)
 
   # Key generation rejects unsupported structures.

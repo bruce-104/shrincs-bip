@@ -6,7 +6,7 @@ from pathlib import Path
 asset directory `bips/bip-0363/` which holds the files it links to. This
 script rewires every link to point to `bips/bip-0363/...` so the links
 resolve from the location of the packaged specification.
-Only relative link targets are rewritten.
+Only relative links to packaged files are rewritten and checked.
 
 Run from the repository root.
 """
@@ -18,11 +18,20 @@ SPEC_PATH = Path('bips') / f'{BIP_DIR}.md'
 regex_link = re.compile(
   r'(?P<open>]\(|(?:src|href)=")'
   r'(?P<dot>\./)?'
-  r'(?P<dir>%s)/' % '|'.join(PACKAGED_DIRS))
+  r'(?P<dir>%s)/'
+  # Check simple filenames without changing how other links are rewritten.
+  r'(?:(?P<file>[\w./-]+)(?=[)"?#]))?' % '|'.join(PACKAGED_DIRS))
 
 
 def rewire(markdown: str) -> str:
-  return regex_link.sub(lambda m: f'{m["open"]}{m["dot"] or ""}{BIP_DIR}/{m["dir"]}/', markdown)
+  def replace_link(match: re.Match[str]) -> str:
+    prefix = f'{BIP_DIR}/{match["dir"]}/'
+    filename = match["file"] or ""
+    if filename and not (SPEC_PATH.parent / prefix / filename).is_file():
+      raise SystemExit(f'{SPEC_PATH}: missing linked file {prefix}{filename}')
+    return f'{match["open"]}{match["dot"] or ""}{prefix}{filename}'
+
+  return regex_link.sub(replace_link, markdown)
 
 
 markdown = SPEC_PATH.read_text(encoding='utf-8')

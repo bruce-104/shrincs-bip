@@ -658,7 +658,9 @@ def base_2b(x: bytes, b: int, out_len: int) -> list[int]:
 ### Building Blocks
 
 SHRINCS is a high-level construction built out of many smaller sub-schemes.
-To fully specify SHRINCS we start by defining the lowest level building blocks - addresses and the _hash functions_ and _pseudorandom functions_ (PRFs) - followed by the one-time signature schemes WOTS-TW and WOTS+C, and then the few-time signature scheme FORS, and finally we will move on to the higher-level constructions like XMSS and SLH-DSA, which together form SHRINCS.
+We first define addresses, _hash functions_, and _pseudorandom functions_ (PRFs), followed by the one-time signature schemes WOTS-TW and WOTS+C.
+We then describe XMSS, hypertree signing, FXMSS, and the few-time signature scheme FORS.
+Finally, we define SLH-DSA and show how SHRINCS combines it with FXMSS.
 
 ```
      ADRS

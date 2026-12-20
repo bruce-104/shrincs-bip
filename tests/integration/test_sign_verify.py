@@ -331,6 +331,25 @@ class StatelessSigningTest(unittest.TestCase):
         )
 
 
+class EmptyMessageTest(unittest.TestCase):
+  def test_empty_message_verifies_on_both_paths(self):
+    structure = bytes([FXMSS_SHAPE_BALANCED, 2])
+    keypair = shrincs_keygen(SEED1, structure)
+    assert not isinstance(keypair, Err), keypair
+    sk, pk = keypair
+
+    cases = (
+      (0, stateful_signature_size(structure, 0)),
+      (None, SHRINCS_SL_SIGNATURE_SIZE),
+    )
+    for state_ctr, size in cases:
+      with self.subTest(state_ctr=state_ctr):
+        sig = shrincs_sign(b"", b"", sk, state_ctr, None)
+        assert not isinstance(sig, Err), sig
+        self.assertEqual(len(sig), size)
+        self.assertTrue(shrincs_verify(b"", sig, b"", pk))
+
+
 class LongMessageTest(unittest.TestCase):
   def test_stateful_signature_verifies(self):
     keypair = shrincs_keygen(SEED1, bytes([FXMSS_SHAPE_UNBALANCED, 3]))

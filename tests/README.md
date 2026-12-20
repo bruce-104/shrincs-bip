@@ -40,6 +40,16 @@ make lint
 
 [Makefile recipes](../Makefile) are provided for the primary test entry points.
 
+## Test vectors
+
+From the repository root, run `make vectors` to generate `vectors/keygen.csv` and `vectors/signatures_valid.csv`.
+Git ignores the CSV files. The generator also rewrites their tracked `.csv.fp` files, each containing the SHA-256 hash of the corresponding CSV.
+In a clean checkout, run `git diff --exit-code HEAD -- vectors/` afterwards to check that the fingerprints still match.
+
+Byte strings are written in hex. In `signatures_valid.csv`, `state_ctr` is a decimal integer.
+An empty `state_ctr` or `opt_rand` means `None`. A `state_ctr` of `0` selects the first stateful signature.
+An empty `ctx` is the empty byte string.
+
 ## Fuzz knobs
 
 The fuzz tests are deterministic unless configured otherwise:
